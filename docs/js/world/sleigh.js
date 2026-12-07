@@ -118,7 +118,7 @@ function buildNikolaus(rig, o) {
 function animNikolaus(N, dt, t, st, cyc) {
   const g = clamp01(st.gallop), cheer = clamp01(st.cheer), fear = clamp01(st.fear), lean = st.lean || 0;
   const ph = cyc * PI * 2;
-  const hop = 0.08 * g * Math.abs(Math.sin(ph)) * (1 - 0.6 * fear);
+  const hop = 0.08 * g * Math.sin(ph) ** 2 * (1 - 0.6 * fear); // weich aufsetzen statt hart abprallen
   const shake = fear * 0.05 * Math.sin(t * 43);
   const raise = cheer * (1 - fear);
   poseBone(N.body, -0.22 * fear + 0.05 * raise + 0.04 * g * Math.sin(ph), 0.15 * raise * Math.sin(t * 3), -lean * 0.15 + shake, 0, hop - 0.05 * fear, -0.05 * fear);

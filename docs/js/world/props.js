@@ -433,15 +433,16 @@ export function animDeer(D, dt, t, gallop, speed, lift = 0) {
   const c0 = (D.cyc + D.ph) * PI * 2;
   // ab und zu scharren, wenn das Tier steht
   const sc = (t * 0.21 + D.ph * 3.7) % 1, scrape = g < 0.25 && sc < 0.16 ? Math.sin((sc / 0.16) * PI) * (1 - g * 4) : 0;
+  // Knie: Halbwelle im Quadrat – das Beugen setzt weich ein und läuft weich aus (die reine Halbwelle schnappte in jedem Schritt)
   for (let k = 0; k < 4; k++) {
     const ph = c0 + LEG_OFF[k] * PI * 2, sw = Math.sin(ph), cw = Math.cos(ph);
     const [u, l] = D.legs[k];
     if (k < 2) {
-      let up = (-0.4 - 0.6 * sw) * g, lo = (0.12 + Math.max(0, cw) * 1.55) * g;
+      let up = (-0.4 - 0.6 * sw) * g, lo = (0.12 + Math.max(0, cw) ** 2 * 1.55) * g;
       if (k === 0 && scrape > 0) { up += -0.45 * scrape + 0.25 * Math.sin(sc * 40) * scrape; lo += 1.3 * scrape; }
       poseBone(u, up, 0, 0); poseBone(l, lo, 0, 0);
     } else {
-      poseBone(u, (0.42 + 0.58 * sw) * g, 0, 0); poseBone(l, -(0.1 + Math.max(0, -cw) * 1.15) * g, 0, 0);
+      poseBone(u, (0.42 + 0.58 * sw) * g, 0, 0); poseBone(l, -(0.1 + Math.max(0, -cw) ** 2 * 1.15) * g, 0, 0);
     }
   }
   const breathe = 0.012 * Math.sin(t * 2.1 + D.ph * 5);
