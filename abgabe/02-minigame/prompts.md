@@ -1,0 +1,11 @@
+# Der erste Prompt des Nutzers – wörtlich
+
+Automatisch aus dem Sitzungsprotokoll von Claude Code erzeugt (`node tools/protokoll.mjs`). Der Text ist unverändert,
+einschließlich Tippfehlern und Diktat-Eigenheiten. Entfernt wurden nur E-Mail-Adressen und Benutzernamen in Pfaden.
+
+Mit diesem Prompt hat am 06.12.2026, 21:25 Uhr alles angefangen. Bis 07.12.2026, 11:45 Uhr kamen 14 weitere Eingaben dazu
+(Auswahl der Idee, Wünsche, Korrekturen); sie sind hier nicht abgedruckt.
+
+## Prompt · 06.12.2026, 21:25 Uhr
+
+> /init Okay, ich gebe dir jetzt hier einmal einen Pfad zu einem Ordner,: E:\Projekt-Ship-it-Adventure ,  den wir letzte Woche gebaut haben. Der Inhalt selber von dem Ordner ist völlig irrelevant für diese Aufgabe. Da darf auch nichts abgeleitet werden davon, sondern wir haben eine komplett eigene Aufgabe mit komplett neuem Thema. Aber es handelt sich um dieselbe Art des Community Contest, also unser Advent-Event-Kalender 2026. Und hier steht eine Aufgabe drin, und zwar auf dem ersten Screenshot. "2_minigame.webp" Du wirst es erkennen, denn alle anderen Screenshots handeln vom Besuch heute in Köln von verschiedenen Weihnachtsmärkten. Und ja, wir haben 4 Weihnachtsmärkte besucht heute in Köln. Ein Marathon-Weihnachtsmarkt gelaufen. Ja, und hier soll jetzt ein Spiel entstehen. Und zwar das, was auch auf der Aufgabe steht. Bunt gemixt, vielleicht mit Inspiration von den Bildern, die ich dir hier geschickt habe gerade. Ja. Vielleicht hast du eine Idee. Schlag erstmal so 3, 4 Ideen vor, bevor wir hier irgendwie anfangen, irgendwas zu bauen. Egal wie du es, was du gerne machen willst oder was du dir ausdenkst, was man machen könnte. Es muss professionell aussehen, es muss vernünftig mit Licht gearbeitet sein, mit Kameraführung gearbeitet sein, mit vernünftiger, übersichtlich geordneter, strukturierter UI, die praktikabel und anwendbar ist für den Spieler. Es soll am Browser spielbar sein, und zwar so, dass es auch auf dem Handy spielbar im Browser ist. Es soll witzig sein und dazu einladen, weitere solche witzigen Runden zu spielen. Maximal 10 Runden. Aber mit immer anderen Game-Mechaniken darin. So, und die Spielidee selber, ja, ich würde sagen, du kannst dir gerne was aussuchen. Schlag erstmal was vor und dann gucken wir mal, ob wir was Passendes finden zu dem Aufgabenthema.

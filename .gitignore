@@ -1,0 +1,15 @@
+# Aufgabenbild und Inspirationsfotos im Projektstamm: Sie zeigen Markenlogos und eine Privatperson und bleiben lokal.
+/*.jpg
+/*.jpeg
+/*.png
+/*.webp
+
+# Arbeitszettel der Leitung (Zwischenstand, nur für die laufende Arbeit)
+/konzept/stand.md
+
+# Lokales
+.claude/
+node_modules/
+*.log
+Thumbs.db
+.DS_Store

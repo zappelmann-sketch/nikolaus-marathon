@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0a1024">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Nikolaus-Marathon – Vier Märkte, eine Nacht</title>
+  <meta name="description" content="Minigame zum Nikolaus: Mit dem Kran-Schlitten in einer Nacht über vier Kölner Weihnachtsmärkte. Zehn Blitzrunden, jede mit anderer Mechanik. Allein oder gegen andere.">
+  <meta property="og:title" content="Nikolaus-Marathon – Vier Märkte, eine Nacht">
+  <meta property="og:description" content="Zehn Blitzrunden über Köln: schaukeln, fliegen, fangen, werfen. Allein gegen Bot-Nikoläuse oder gegen deine Leute.">
+  <meta property="og:image" content="https://zappelmann-sketch.github.io/nikolaus-marathon/bilder/vorschau.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zappelmann-sketch.github.io/nikolaus-marathon/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="bilder/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/fredoka-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/spiel.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="gl"></canvas>
+    <div id="stage" aria-hidden="true"></div>
+
+    <div id="ui">
+      <!-- Anzeige während der Runde -->
+      <div id="hud" hidden>
+        <div class="hud-top">
+          <div class="pill hud-round"><b id="hud-nr">1/10</b><span id="hud-title"></span></div>
+          <div class="hud-right">
+            <div class="pill hud-score"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg><b id="hud-score">0</b></div>
+            <button class="iconbtn" id="btn-pause" aria-label="Pause"><svg class="ic" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+          </div>
+        </div>
+        <div class="hud-timer"><i id="hud-timer"></i></div>
+        <div class="hud-mid"><div class="pill" id="hud-obj" hidden></div><div class="pill place" id="hud-place" hidden></div></div>
+        <div id="hud-live"></div>
+        <div id="round-layer"></div>
+        <div id="labels"></div>
+        <div id="popups"></div>
+        <div id="cue" hidden></div>
+        <div id="hint" hidden></div>
+        <button id="btn-boost" hidden aria-label="Boost"><span class="boost-pips"><i></i><i></i><i></i></span><b>BOOST</b><span class="boost-frags"><i></i><i></i><i></i></span></button>
+      </div>
+
+      <!-- Ansage vor der Runde -->
+      <div id="banner" hidden>
+        <div class="banner-kicker" id="banner-kicker"></div>
+        <div class="banner-title" id="banner-title"></div>
+        <div class="banner-story" id="banner-story"></div>
+        <div class="banner-cmd"><span id="banner-cmd"></span></div>
+        <div class="banner-hint"><span class="gesture" id="banner-gesture"></span><span id="banner-hint"></span></div>
+      </div>
+
+      <!-- Ergebnis nach der Runde -->
+      <div id="result" class="card" hidden>
+        <div class="result-kicker" id="result-kicker"></div>
+        <div class="stars" id="result-stars"></div>
+        <div class="result-points"><b id="result-points">0</b><span>Punkte</span></div>
+        <div class="result-comment" id="result-comment"></div>
+        <div class="standings" id="result-standings"></div>
+        <div class="result-status" id="result-status"></div>
+        <button class="btn primary" id="btn-next">Weiter</button>
+      </div>
+
+      <!-- Startbildschirm -->
+      <section id="screen-start" class="screen" hidden>
+        <header class="logo">
+          <div class="logo-kicker">Vier Märkte, eine Nacht</div>
+          <h1><span>Nikolaus</span><span>Marathon</span></h1>
+        </header>
+        <div class="menu card">
+          <label class="namefield"><span>Dein Nikolaus-Name</span><input id="in-name" type="text" maxlength="16" autocomplete="off" spellcheck="false" enterkeyhint="done"></label>
+          <button class="btn primary big" id="btn-solo">Marathon starten<small>10 Runden gegen drei Bot-Nikoläuse</small></button>
+          <button class="btn big" id="btn-multi">Mit anderen spielen<small id="multi-sub">Sammelraum eröffnen oder beitreten</small></button>
+          <div class="grid2">
+            <button class="btn" id="btn-daily">Tagesstrecke</button>
+            <button class="btn" id="btn-practice">Einzelrunde</button>
+            <button class="btn inline" id="btn-board"><svg class="ic" viewBox="0 0 24 24"><path d="M9 4h6v16H9zM2.5 10H8v10H2.5zM16 13h5.5v7H16z"/></svg>Bestenliste</button>
+            <button class="btn inline" id="btn-controls"><svg class="ic" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3 5.5h18a1.5 1.5 0 011.5 1.5v10a1.5 1.5 0 01-1.5 1.5H3A1.5 1.5 0 011.5 17V7A1.5 1.5 0 013 5.5zM4.5 8.5v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2zm-12 4v2h2v-2zm4 0v2h6.5v-2zm8.5 0v2h2v-2zM7 15.5v1h10v-1z"/></svg>Steuerung</button>
+          </div>
+          <div class="pc-line only-pc" id="start-pc"><span><kbd>W A S D</kbd> lenken</span><span><kbd>Leertaste</kbd> Booster</span><span><kbd>linke Maustaste</kbd> auslösen</span></div>
+          <div class="best" id="start-best"></div>
+        </div>
+        <footer class="start-foot">
+          <button class="iconbtn" id="btn-sound" aria-label="Ton"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <button class="iconbtn" id="btn-quality" aria-label="Grafik"><span id="quality-label">Grafik: Auto</span></button>
+          <a class="textlink" href="projekt.html">Über das Projekt</a>
+        </footer>
+      </section>
+
+      <!-- Einzelrunde wählen -->
+      <section id="screen-practice" class="screen" hidden>
+        <div class="card wide">
+          <h2>Einzelrunde</h2>
+          <div class="roundgrid" id="roundgrid"></div>
+          <button class="btn" data-back>Zurück</button>
+        </div>
+      </section>
+
+      <!-- Mehrspieler: Spiele suchen, Warteraum -->
+      <section id="screen-lobby" class="screen" hidden>
+        <div class="card wide">
+          <h2>Mit anderen spielen</h2>
+          <ol class="steps">
+            <li><b>1</b><span>Sammelraum eröffnen oder einem beitreten</span></li>
+            <li><b>2</b><span>Alle drücken „Ich bin bereit“</span></li>
+            <li><b>3</b><span>Wer eröffnet hat, startet die Nacht</span></li>
+          </ol>
+          <div class="lobby-status" id="lobby-status">Verbinde …</div>
+          <div class="gamelist scroll" id="gamelist"></div>
+          <button class="btn primary" id="btn-create">Sammelraum eröffnen</button>
+          <button class="btn" data-back>Zurück</button>
+        </div>
+      </section>
+      <section id="screen-room" class="screen" hidden>
+        <div class="card wide">
+          <div class="room-kicker" id="room-kicker">Sammelraum</div>
+          <h2 id="room-title">Spiel</h2>
+          <div class="roster scroll" id="roster"></div>
+          <div class="room-note" id="room-note"></div>
+          <button class="btn primary big" id="btn-ready" hidden>Ich bin bereit</button>
+          <div class="row room-opts">
+            <button class="btn" id="btn-invite">Einladungslink kopieren</button>
+            <label class="check"><input type="checkbox" id="chk-bots" checked><span>Bot-Nikoläuse auffüllen</span></label>
+          </div>
+          <button class="btn primary big" id="btn-start-multi">Marathon starten</button>
+          <div class="start-hint" id="start-hint" hidden></div>
+          <button class="btn" id="btn-leave">Verlassen</button>
+        </div>
+      </section>
+
+      <!-- Endstand -->
+      <section id="screen-end" class="screen" hidden>
+        <div class="card wide">
+          <div class="end-kicker">Eintrag ins Goldene Buch</div>
+          <h2 id="end-title">Brav gewesen</h2>
+          <div class="end-total"><b id="end-total">0</b><span>von 1.000 Punkten</span></div>
+          <div class="end-stars" id="end-stars"></div>
+          <div class="standings" id="end-standings"></div>
+          <div class="end-new" id="end-new"></div>
+          <div class="end-board" id="end-board" hidden><span id="end-board-text"></span><button class="btn slim" id="btn-end-board">Zur Bestenliste</button></div>
+          <div class="row">
+            <button class="btn primary" id="btn-again">Noch eine Nacht</button>
+            <button class="btn" id="btn-share">Teilen</button>
+            <button class="btn" id="btn-home">Zum Start</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause -->
+      <section id="screen-pause" class="screen dim" hidden>
+        <div class="card">
+          <h2>Pause</h2>
+          <p class="muted" id="pause-note">Die Heinzelmännchen halten solange den Schlitten fest.</p>
+          <button class="btn primary" id="btn-resume">Weiter</button>
+          <button class="btn" id="btn-pause-controls">Steuerung</button>
+          <button class="btn" id="btn-quit">Zum Start</button>
+        </div>
+      </section>
+
+      <!-- Steuerung: PC und Handy, dazu die zehn Runden -->
+      <section id="screen-controls" class="screen dim" hidden>
+        <div class="card wide ctl">
+          <h2>Steuerung</h2>
+          <div class="ctl-devices">
+            <div class="ctl-dev" id="ctl-pc">
+              <h3>Am PC</h3>
+              <dl>
+                <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <small>oder Pfeile</small></dt><dd>lenken</dd></div>
+                <div><dt><kbd>Leertaste</kbd></dt><dd>Booster</dd></div>
+                <div><dt><kbd>linke Maustaste</kbd></dt><dd>auslösen, werfen, halten</dd></div>
+                <div><dt><kbd>P</kbd> <small>oder</small> <kbd>Esc</kbd></dt><dd>Pause</dd></div>
+              </dl>
+            </div>
+            <div class="ctl-dev" id="ctl-touch">
+              <h3>Am Handy <small>ein Finger</small></h3>
+              <dl>
+                <div><dt><i class="finger tap"></i>Tippen</dt><dd>auslösen, werfen</dd></div>
+                <div><dt><i class="finger hold"></i>Halten</dt><dd>schaukeln, steigen</dd></div>
+                <div><dt><i class="finger drag"></i>Ziehen, wischen</dt><dd>lenken</dd></div>
+                <div><dt><i class="finger boost"></i>Boost-Knopf</dt><dd>Booster</dd></div>
+              </dl>
+            </div>
+          </div>
+          <h3 class="ctl-sub" id="ctl-sub">Die zehn Runden</h3>
+          <ol class="ctl-rounds scroll" id="ctl-rounds"></ol>
+          <button class="btn primary" id="btn-controls-back">Alles klar</button>
+        </div>
+      </section>
+
+      <!-- Bestenliste -->
+      <section id="screen-board" class="screen dim" hidden>
+        <div class="card wide board">
+          <h2>Bestenliste</h2>
+          <div class="tabs" id="board-tabs" role="tablist">
+            <button class="tab on" data-kind="solo" role="tab">Marathon</button>
+            <button class="tab" data-kind="daily" role="tab">Tagesstrecke</button>
+            <button class="tab" data-kind="multi" role="tab">Mehrspieler</button>
+          </div>
+          <div class="boardlist scroll" id="boardlist"></div>
+          <div class="board-status" id="board-status"></div>
+          <button class="btn" id="btn-board-back">Zurück</button>
+        </div>
+      </section>
+
+      <div id="loading"><div class="loading-inner"><div class="loading-logo">Nikolaus-Marathon</div><div class="loading-bar"><i id="loading-bar"></i></div><div class="loading-text" id="loading-text">Rentiere werden angespannt …</div></div></div>
+      <div id="fade"></div>
+      <div id="toast" hidden></div>
+    </div>
+  </div>
+  <noscript><p style="color:#fff;padding:24px">Dieses Spiel braucht JavaScript und WebGL.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

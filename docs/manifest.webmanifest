@@ -1,0 +1,13 @@
+{
+  "name": "Nikolaus-Marathon – Vier Märkte, eine Nacht",
+  "short_name": "Nikolaus-Marathon",
+  "description": "Zehn Blitzrunden mit dem Kran-Schlitten über vier Kölner Weihnachtsmärkte.",
+  "lang": "de",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0a1024",
+  "theme_color": "#0a1024",
+  "icons": [{ "src": "bilder/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

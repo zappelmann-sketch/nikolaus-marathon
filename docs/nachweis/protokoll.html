@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KI-Nachweis – Nikolaus-Marathon</title>
+<link rel="icon" href="../bilder/icon.svg" type="image/svg+xml">
+<style>
+:root{--night:#0a1024;--panel:#111a3a;--line:rgba(255,255,255,.12);--cream:#f7eeda;--muted:#a9b4d6;--gold:#ffcf6b;--red:#e23a3a}
+*{box-sizing:border-box}body{margin:0;background:var(--night);color:var(--cream);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:60em;margin:0 auto;padding:1.5em 1em 4em}h1{font-size:1.9em;margin:.2em 0}h2{margin:2em 0 .6em;color:var(--gold);font-size:1.25em}
+.lead{color:var(--muted)}.stats{display:flex;flex-wrap:wrap;gap:.6em;margin:1em 0}.stats div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.5em .9em}
+.stats b{display:block;font-size:1.3em;color:var(--gold)}.msg{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.7em 1em;margin:.7em 0;overflow-wrap:anywhere}
+.msg header{display:flex;gap:.8em;align-items:baseline;flex-wrap:wrap;font-size:.85em;color:var(--muted);margin-bottom:.2em}
+.msg.human{border-color:var(--gold);background:#1a2247}.msg.human header b{color:var(--gold)}
+.msg p{margin:.45em 0}.msg ul{margin:.4em 0;padding-left:1.3em}code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:rgba(0,0,0,.35);border-radius:5px;padding:.05em .3em}
+.ref{color:var(--gold)}a{color:var(--gold)}nav{display:flex;gap:1.2em;flex-wrap:wrap;margin-bottom:1.2em;font-size:.95em}
+.tablewrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.3em .9em}
+table{border-collapse:collapse;width:100%;font-size:.95em}th,td{text-align:left;padding:.5em .6em;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.88em}tr:last-child td{border-bottom:0}.r{text-align:right;white-space:nowrap}td:nth-child(3){white-space:nowrap;color:var(--muted)}
+</style></head><body><main>
+<nav><a href="../index.html">Zum Spiel</a><a href="../projekt.html">Zur Projektseite</a></nav>
+<p class="lead">Ship It Adventure · Aufgabe 2 „Minigame, Thema Nikolaus“</p>
+<h1>KI-Nachweis: So ist der Nikolaus-Marathon entstanden</h1>
+<p class="lead">Das Spiel wurde vollständig mit Claude Code gebaut: Claude Fable 5.2 als Leitung, dazu 11 Agenten mit Claude Opus 5.5.
+Unten steht der erste Prompt des Nutzers im Wortlaut; mit ihm hat alles angefangen. Die Zahlen fassen die ganze Arbeit zusammen.
+Automatisch erzeugt mit <code>tools/protokoll.mjs</code> aus den Sitzungsprotokollen von Claude Code; entfernt wurden nur E-Mail-Adressen und Benutzernamen in Pfaden.</p>
+<div class="stats"><div><b>15</b>Prompts des Nutzers</div><div><b>1.855</b>Anfragen an die KI</div><div><b>2.733</b>Werkzeugaufrufe</div><div><b>11</b>Agenten</div><div><b>3.706.819</b>Token geschrieben</div><div><b>06.12.2026, 21:25 – 07.12.2026, 11:45</b>Zeitraum</div></div>
+<h2>Der erste Prompt</h2>
+<article class="msg human"><header><b>Nutzer</b><time>06.12.2026, 21:25 Uhr</time></header><p>/init Okay, ich gebe dir jetzt hier einmal einen Pfad zu einem Ordner,: E:\Projekt-Ship-it-Adventure ,  den wir letzte Woche gebaut haben. Der Inhalt selber von dem Ordner ist völlig irrelevant für diese Aufgabe. Da darf auch nichts abgeleitet werden davon, sondern wir haben eine komplett eigene Aufgabe mit komplett neuem Thema. Aber es handelt sich um dieselbe Art des Community Contest, also unser Advent-Event-Kalender 2026. Und hier steht eine Aufgabe drin, und zwar auf dem ersten Screenshot. &quot;2_minigame.webp&quot; Du wirst es erkennen, denn alle anderen Screenshots handeln vom Besuch heute in Köln von verschiedenen Weihnachtsmärkten. Und ja, wir haben 4 Weihnachtsmärkte besucht heute in Köln. Ein Marathon-Weihnachtsmarkt gelaufen. Ja, und hier soll jetzt ein Spiel entstehen. Und zwar das, was auch auf der Aufgabe steht. Bunt gemixt, vielleicht mit Inspiration von den Bildern, die ich dir hier geschickt habe gerade. Ja. Vielleicht hast du eine Idee. Schlag erstmal so 3, 4 Ideen vor, bevor wir hier irgendwie anfangen, irgendwas zu bauen. Egal wie du es, was du gerne machen willst oder was du dir ausdenkst, was man machen könnte. Es muss professionell aussehen, es muss vernünftig mit Licht gearbeitet sein, mit Kameraführung gearbeitet sein, mit vernünftiger, übersichtlich geordneter, strukturierter UI, die praktikabel und anwendbar ist für den Spieler. Es soll am Browser spielbar sein, und zwar so, dass es auch auf dem Handy spielbar im Browser ist. Es soll witzig sein und dazu einladen, weitere solche witzigen Runden zu spielen. Maximal 10 Runden. Aber mit immer anderen Game-Mechaniken darin. So, und die Spielidee selber, ja, ich würde sagen, du kannst dir gerne was aussuchen. Schlag erstmal was vor und dann gucken wir mal, ob wir was Passendes finden zu dem Aufgabenthema.</p></article>
+<p class="lead">Darauf hat die KI vier Spielideen vorgeschlagen; gewählt wurde der „Nikolaus-Marathon“. Wie es danach weiterging, steht auf der <a href="../projekt.html#entstehung">Projektseite</a>.</p>
+<h2>Die Agenten</h2>
+<p class="lead">Die Leitung hat 11 Agenten mit je einem eigenen Auftrag gestartet: vier beim Bau, die übrigen für die Wünsche nach dem Probespielen.</p>
+<div class="tablewrap"><table><thead><tr><th>Agent</th><th>Aufgabe</th><th>Zeitraum</th><th class="r">Werkzeugaufrufe</th></tr></thead><tbody>
+<tr><td><b>welt</b></td><td>Welt: Stadt Köln und vier Märkte</td><td>06.12.2026, 22:51 – 02:46</td><td class="r">204</td></tr>
+<tr><td><b>fahrzeug</b></td><td>Fahrzeug: Schlitten, Figuren, Kran, Runden 1 und 7</td><td>06.12.2026, 22:51 – 02:48</td><td class="r">230</td></tr>
+<tr><td><b>flug</b></td><td>Flug: Flug-Engine und fünf Flugrunden</td><td>06.12.2026, 22:51 – 02:50</td><td class="r">248</td></tr>
+<tr><td><b>netz</b></td><td>Netz: Mehrspieler-Netzwerk und Ton</td><td>06.12.2026, 22:51 – 02:29</td><td class="r">184</td></tr>
+<tr><td><b>dom</b></td><td>Kölner Dom und Domplatte verfeinern</td><td>07.12.2026, 09:05 – 10:40</td><td class="r">197</td></tr>
+<tr><td><b>stadt</b></td><td>Stadt: Wände, Lichter, Ampeln, Schiffe</td><td>07.12.2026, 09:05 – 10:15</td><td class="r">250</td></tr>
+<tr><td><b>gespann</b></td><td>Schlitten, Figuren, Rentiere verschönern</td><td>07.12.2026, 09:05 – 09:38</td><td class="r">137</td></tr>
+<tr><td><b>flug2</b></td><td>Flugrunden: Runde 3, Kamera, Steuerung</td><td>07.12.2026, 09:05 – 10:01</td><td class="r">151</td></tr>
+<tr><td><b>netz2</b></td><td>Netz: Bereit-Logik und Bestenliste</td><td>07.12.2026, 09:05 – 09:31</td><td class="r">138</td></tr>
+<tr><td><b>bedienung</b></td><td>PC-Steuerung, Warteraum-UI, Bestenliste-UI</td><td>07.12.2026, 09:05 – 09:31</td><td class="r">128</td></tr>
+<tr><td><b>markt</b></td><td>Sternmarkt am Dom wie Luftbild</td><td>07.12.2026, 10:28 – 10:52</td><td class="r">78</td></tr>
+</tbody></table></div>
+</main></body></html>

@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1024">
+  <title>Nikolaus-Marathon – Projektseite zur Abgabe</title>
+  <meta name="description" content="Abgabe zum Ship It Adventure, Aufgabe 2: ein Minigame zum Nikolaus. Zehn Blitzrunden über vier Kölner Weihnachtsmärkte, allein oder gegen andere. Mit KI-Nachweis, Prompts, Werkzeugen und Vorgehen.">
+  <meta property="og:title" content="Nikolaus-Marathon – Vier Märkte, eine Nacht">
+  <meta property="og:description" content="Minigame zum Nikolaus: zehn Blitzrunden mit dem Kran-Schlitten über Köln. Hier steht, wie es mit KI entstanden ist.">
+  <meta property="og:image" content="https://zappelmann-sketch.github.io/nikolaus-marathon/bilder/vorschau.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zappelmann-sketch.github.io/nikolaus-marathon/projekt.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="bilder/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/fredoka-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face { font-family: "Fredoka"; src: url("fonts/fredoka-latin-wght-normal.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+    @font-face { font-family: "Inter"; src: url("fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+    :root {
+      --night: #0a1024; --night2: #131d42; --panel: #111a3a; --panel2: #18224a; --line: rgba(255, 255, 255, 0.12);
+      --cream: #f7eeda; --muted: #a9b4d6; --gold: #ffcf6b; --gold-deep: #e0a030; --red: #e23a3a; --red-deep: #b3222b; --green: #34c26b;
+      --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif; --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--night); color: var(--cream); font: 17px/1.6 var(--text); -webkit-font-smoothing: antialiased; }
+    a { color: var(--gold); text-underline-offset: 3px; }
+    h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; }
+    p { margin: 0.6em 0; }
+    .wrap { width: min(100% - 2.4rem, 68rem); margin: 0 auto; }
+    .kicker { font: 600 0.8rem var(--text); letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold); }
+    .muted { color: var(--muted); }
+
+    /* ── Kopf ── */
+    .hero { position: relative; overflow: hidden; padding: 3.2rem 0 2.6rem; text-align: center;
+      background:
+        radial-gradient(60rem 26rem at 50% 118%, rgba(255, 190, 90, 0.28), transparent 70%),
+        radial-gradient(30rem 20rem at 12% 8%, rgba(106, 168, 255, 0.16), transparent 70%),
+        linear-gradient(180deg, #070b1b, var(--night2)); }
+    .hero::before { content: ""; position: absolute; inset: 0; opacity: 0.8; pointer-events: none;
+      background-image: radial-gradient(1.4px 1.4px at 12% 22%, #fff, transparent 60%), radial-gradient(1.2px 1.2px at 28% 64%, #fff, transparent 60%),
+        radial-gradient(1.6px 1.6px at 44% 14%, #fff, transparent 60%), radial-gradient(1.1px 1.1px at 61% 38%, #fff, transparent 60%),
+        radial-gradient(1.5px 1.5px at 77% 18%, #fff, transparent 60%), radial-gradient(1.2px 1.2px at 88% 52%, #fff, transparent 60%),
+        radial-gradient(1.3px 1.3px at 6% 74%, #fff, transparent 60%), radial-gradient(1.1px 1.1px at 94% 80%, #fff, transparent 60%); }
+    .hero > * { position: relative; }
+    .hero h1 { font-size: clamp(3rem, 11vw, 6.2rem); font-weight: 700; line-height: 0.92; margin: 0.35em 0 0.3em; filter: drop-shadow(0 8px 26px rgba(0, 0, 0, 0.55)); }
+    .hero h1 span { display: block; }
+    .hero h1 span:last-child { color: transparent; background: linear-gradient(180deg, #ffe6a3, var(--gold-deep)); -webkit-background-clip: text; background-clip: text; }
+    .hero .sub { font: 600 1.05rem var(--text); letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); }
+    .hero .lead { max-width: 40rem; margin: 1.2rem auto 0; font-size: 1.12rem; color: #e6e0d2; }
+    .actions { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin-top: 1.6rem; }
+    .btn { display: inline-flex; align-items: center; gap: 0.5em; font: 620 1.1rem var(--display); text-decoration: none; color: var(--cream); padding: 0.75em 1.4em; border-radius: 14px;
+      border: 1px solid var(--line); background: rgba(255, 255, 255, 0.07); transition: transform 0.1s, background 0.15s; }
+    .btn:hover { background: rgba(255, 255, 255, 0.13); }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary { background: linear-gradient(180deg, #f04848, var(--red-deep)); border-color: rgba(255, 255, 255, 0.28); box-shadow: 0 8px 26px rgba(226, 58, 58, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+    .shot { margin: 2.4rem auto 0; width: min(100% - 2.4rem, 60rem); border-radius: 20px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55); background: #060a18; }
+    .shot img { display: block; width: 100%; height: auto; }
+    .lights { display: flex; justify-content: center; gap: clamp(0.7rem, 3vw, 1.6rem); margin-top: 2.2rem; }
+    .lights i { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 12px 3px rgba(255, 207, 107, 0.7); animation: glim 2.6s ease-in-out infinite; }
+    .lights i:nth-child(3n) { background: #ff8a6b; box-shadow: 0 0 12px 3px rgba(255, 138, 107, 0.6); animation-delay: -0.9s; }
+    .lights i:nth-child(3n + 1) { animation-delay: -1.7s; }
+    @keyframes glim { 50% { opacity: 0.45; transform: scale(0.85); } }
+    @media (prefers-reduced-motion: reduce) { .lights i { animation: none; } html { scroll-behavior: auto; } }
+
+    /* ── Abschnitte ── */
+    section { padding: 3.4rem 0 0.4rem; }
+    section h2 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); font-weight: 650; margin: 0.25em 0 0.5em; }
+    .intro { max-width: 46rem; color: #ddd7ca; }
+    .grid { display: grid; gap: 1rem; }
+    .g2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
+    .g3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr)); }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 1.2rem 1.3rem; }
+    .card h3 { font-size: 1.25rem; font-weight: 620; margin-bottom: 0.35em; }
+    .card p { color: #d9d3c6; font-size: 0.97rem; }
+    .card.must { border-color: rgba(255, 207, 107, 0.55); background: linear-gradient(180deg, #1b2450, var(--panel)); }
+    .tag { display: inline-flex; align-items: center; gap: 0.4em; font: 650 0.74rem var(--text); letter-spacing: 0.14em; text-transform: uppercase; color: var(--night); background: var(--gold); border-radius: 999px; padding: 0.25em 0.8em; margin-bottom: 0.7em; }
+    .tag.soft { color: var(--muted); background: rgba(255, 255, 255, 0.08); }
+    .tag svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+    ul.plain { margin: 0.5em 0 0; padding-left: 1.15em; color: #d9d3c6; font-size: 0.97rem; }
+    ul.plain li { margin: 0.25em 0; }
+
+    /* ── Runden ── */
+    .round { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+    .round figure { margin: 0; aspect-ratio: 16 / 9; background: #060a18; }
+    .round img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .round .body { padding: 1rem 1.1rem 1.1rem; }
+    .round .nr { font: 650 0.78rem var(--text); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .round h3 { font-size: 1.18rem; margin: 0.15em 0 0.4em; }
+    .round .cmd { display: inline-block; font: 700 0.8rem var(--display); letter-spacing: 0.08em; color: var(--night); background: linear-gradient(180deg, #ffe6a3, var(--gold-deep)); border-radius: 8px; padding: 0.15em 0.6em; }
+    .round p { margin: 0.5em 0 0; font-size: 0.93rem; }
+
+    /* ── Zahlen, Prompts ── */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.8rem; margin: 1.2rem 0; }
+    .stats div { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 0.9rem 1rem; font-size: 0.88rem; color: var(--muted); }
+    .stats b { display: block; font: 650 1.7rem var(--display); color: var(--gold); line-height: 1.15; }
+    .steps { counter-reset: s; list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 0.8rem; }
+    .steps li { counter-increment: s; position: relative; padding: 1rem 1.2rem 1rem 3.6rem; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; color: #d9d3c6; }
+    .steps li::before { content: counter(s); position: absolute; left: 1rem; top: 0.95rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center; font: 650 1rem var(--display); color: var(--night); background: var(--gold); }
+    .steps b { color: var(--cream); }
+    details.prompt { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; margin: 0.6rem 0; }
+    details.prompt[open] { border-color: rgba(255, 207, 107, 0.5); }
+    details.prompt summary { cursor: pointer; padding: 0.85rem 1.1rem; display: flex; gap: 0.8rem; align-items: baseline; flex-wrap: wrap; }
+    details.prompt summary b { font-family: var(--display); color: var(--gold); white-space: nowrap; }
+    details.prompt summary span { color: var(--muted); font-size: 0.9rem; }
+    details.prompt blockquote { margin: 0; padding: 0 1.1rem 1rem; color: #e6e0d2; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.97rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+    th, td { text-align: left; padding: 0.5em 0.6em; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 600; }
+    td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+    .tablewrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 0.4rem 0.8rem; }
+    code { font: 0.9em ui-monospace, Consolas, monospace; background: rgba(0, 0, 0, 0.35); border-radius: 5px; padding: 0.08em 0.35em; }
+    footer { margin-top: 4rem; padding: 2.2rem 0 3rem; border-top: 1px solid var(--line); text-align: center; color: var(--muted); font-size: 0.92rem; }
+    @media (max-width: 30rem) { body { font-size: 16px; } .hero { padding-top: 2.2rem; } }
+    /* Am Handy werden die zehn Runden zur Leiste zum Durchwischen, sonst wird die Seite endlos. */
+    @media (max-width: 40rem) {
+      #rounds { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 0.8rem; margin: 1.2rem -1.2rem 0; padding: 0 1.2rem 0.8rem; scrollbar-width: none; }
+      #rounds::-webkit-scrollbar { display: none; }
+      #rounds .round { flex: 0 0 82%; scroll-snap-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="kicker">Ship It Adventure · Advent 2026 · Aufgabe 2: Minigame, Thema Nikolaus</div>
+      <h1><span>Nikolaus</span><span>Marathon</span></h1>
+      <div class="sub">Vier Märkte, eine Nacht</div>
+      <p class="lead">Der Nikolaus hängt mit seinem Schlitten am Autokran, hat 16 Fahrgäste an Bord und genau eine Nacht für vier Kölner Weihnachtsmärkte. Zehn Blitzrunden, jede mit einer anderen Mechanik: am Handy mit einem Finger, am Rechner mit W A S D, Leertaste und Maus. Allein gegen drei Bot-Nikoläuse oder gegen deine Leute, mit Bestenliste.</p>
+      <div class="actions">
+        <a class="btn primary" href="index.html">Jetzt spielen</a>
+        <a class="btn" href="#abgabe">Abgabe ansehen</a>
+      </div>
+    </div>
+    <div class="shot" id="hero-shot"><img src="bilder/vorschau.jpg" alt="Startbildschirm des Spiels: der Kran-Schlitten über dem nächtlichen Köln" width="1280" height="720"></div>
+    <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </header>
+
+  <main class="wrap">
+    <section id="abgabe">
+      <div class="kicker">Abgabe auf einen Blick</div>
+      <h2>Was die Aufgabe verlangt und wo es steht</h2>
+      <p class="intro">Gefragt war ein kleines, schnelles Spiel rund um den Nikolaus: eine Grundidee, kurze Runden, in Sekunden verstanden, im Browser oder auf dem Handy spielbar und mit KI gebaut. Der Abgabe-Post braucht ein Ergebnis und einen KI-Nachweis.</p>
+      <div class="grid g2" style="margin-top:1.2rem">
+        <div class="card must">
+          <span class="tag"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Pflicht 1 · Ergebnis</span>
+          <h3>Das Spiel, direkt spielbar</h3>
+          <p>Läuft im Browser am Rechner und am Handy, im Hoch- und im Querformat. Keine Installation, keine Anmeldung.</p>
+          <ul class="plain">
+            <li><a href="index.html">Spiel starten</a></li>
+            <li><a href="#runden">Alle zehn Runden mit Bild</a></li>
+          </ul>
+        </div>
+        <div class="card must">
+          <span class="tag"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Pflicht 2 · KI-Nachweis</span>
+          <h3>Der KI-Nachweis</h3>
+          <p>Der erste Prompt im Wortlaut, mit dem alles angefangen hat, dazu die Zahlen der ganzen Sitzung und die elf Agenten mit ihren Aufgaben.</p>
+          <ul class="plain">
+            <li><a href="nachweis/protokoll.html">KI-Nachweis öffnen</a></li>
+            <li><a href="#prompts">Der erste Prompt im Wortlaut</a></li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag soft">Freiwillig · Werkzeuge</span>
+          <h3>Womit gebaut wurde</h3>
+          <ul class="plain">
+            <li>Claude Code in VS Code, Modell Claude Fable 5.2 als Leitung</li>
+            <li>elf Agenten mit Claude Opus 5.5 in zwei Durchgängen (vier beim Bau, sieben für die Wunschlisten)</li>
+            <li>three.js r187 für das 3D-Bild, sonst keine Bibliothek</li>
+            <li>Node.js und ein kopfloser Browser für die automatischen Tests</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag soft">Freiwillig · Vorgehen</span>
+          <h3>In zwei Sätzen</h3>
+          <p>Aus Fotos von vier Kölner Weihnachtsmärkten und ein paar gesprochenen Prompts hat die KI erst Ideen vorgeschlagen und dann das ganze Spiel in einem Zug gebaut. Die Leitung hat das Grundgerüst und ein Handbuch geschrieben, vier Agenten haben parallel Stadt, Schlitten, Flugrunden und Mehrspieler geliefert, sieben weitere danach die Wunschlisten aus dem Probespielen. <a href="#entstehung">Mehr dazu</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="spiel">
+      <div class="kicker">Die Idee</div>
+      <h2>Eine Grundidee, zehn Spielarten</h2>
+      <p class="intro">Die Klammer ist immer dieselbe: Vor jeder Runde steht ein einziges Befehlswort im Bild, dann hat man 12 bis 30 Sekunden und einen Finger (oder W A S D, Leertaste und die linke Maustaste). Jede Runde bringt bis zu 100 Punkte, die ganze Nacht höchstens 1.000. Wer es nicht glaubt, spielt noch eine Nacht.</p>
+      <div class="grid g3" style="margin-top:1.2rem">
+        <div class="card"><h3>Vier Märkte</h3><p>MediaPark, Dom, Altstadt, Hafen und zurück zum Kran. Dazwischen Köln von oben: Dom, Rhein, Brücken, Kranhäuser.</p></div>
+        <div class="card"><h3>Ein Schlitten am Haken</h3><p>16 Fahrgäste, vier Rentiere, vorn der Nikolaus mit Mitra. Am Schlitten steht „SHIP IT CLUB“. Der Kran startet das Spiel und fängt es am Ende wieder ein.</p></div>
+        <div class="card"><h3>Hans Muff statt Grinch</h3><p>Der Gegenspieler kommt aus dem Rheinland: ein zotteliger Tunichtgut, der Geschenke klaut und dafür Schneebälle kassiert.</p></div>
+      </div>
+    </section>
+
+    <section id="runden">
+      <div class="kicker">Die Strecke</div>
+      <h2>Zehn Runden, zehn Mechaniken</h2>
+      <div class="grid g3" id="rounds" style="margin-top:1.2rem"></div>
+    </section>
+
+    <section id="mehrspieler">
+      <div class="kicker">Gegeneinander</div>
+      <h2>Mit anderen spielen</h2>
+      <p class="intro">Jemand eröffnet ein Spiel. Alle anderen sehen auf der Startseite, dass eines offen ist, und treten bei. Im Sammelraum meldet sich jeder mit „Bereit“: Zu zweit darf der Gastgeber sofort starten, ab drei Spielern erst, wenn alle bereit sind.</p>
+      <div class="grid g3" style="margin-top:1.2rem">
+        <div class="card"><h3>Gleiche Nacht für alle</h3><p>Alle spielen dieselben Runden mit denselben Zielen und Böen. In den fünf Flugrunden fliegen die Schlitten der anderen neben einem her. Nach jeder Runde steht die Rangliste im Bild.</p></div>
+        <div class="card"><h3>Bestenliste</h3><p>Jede ganze Nacht landet in der Bestenliste, getrennt nach Marathon, Tagesstrecke und Mehrspieler. Die Einträge bleiben erhalten und sind für alle dieselben. Ein Nikolaus-Name genügt, ein Konto braucht niemand.</p></div>
+        <div class="card"><h3>Ehrlich gesagt</h3><p>Es gibt keinen eigenen Server. Die Browser verständigen sich über öffentliche MQTT-Testserver; darüber laufen nur Nikolaus-Name und Punkte, und jeder Browser meldet seine Punkte selbst. Das reicht für einen Abend unter Freunden; fälschungssicher ist die Bestenliste damit nicht.</p></div>
+      </div>
+    </section>
+
+    <section id="ostereier">
+      <div class="kicker">Versteckt</div>
+      <h2>Easter Eggs und Orden</h2>
+      <p class="intro">Im Spiel stecken 16 Orden, ein Teil davon ist geheim. Verraten wird hier nichts, nur so viel:</p>
+      <div class="grid g3" style="margin-top:1.2rem">
+        <div class="card"><p>Das Logo auf dem Startbildschirm hält einiges aus. Siebenmal zum Beispiel.</p></div>
+        <div class="card"><p>Im Dom hängt eine sehr dicke Glocke. Man muss nur oft genug anklopfen.</p></div>
+        <div class="card"><p>In Köln leben grüne Papageien. Vier davon haben sich in der Stadt versteckt.</p></div>
+        <div class="card"><p>Wer auf dem Startbildschirm lange trödelt, bekommt einen blinden Passagier.</p></div>
+        <div class="card"><p>Manche Wörter wirken, wenn man sie einfach eintippt. Kölner kennen mindestens eines.</p></div>
+        <div class="card"><p>Die Browser-Konsole (F12) versteht <code>nikolaus.hilfe()</code>.</p></div>
+      </div>
+    </section>
+
+    <section id="entstehung">
+      <div class="kicker">KI-Nachweis</div>
+      <h2>So ist es entstanden</h2>
+      <p class="intro">Gebaut wurde mit Claude Code. Der Nutzer hat die Richtung vorgegeben, die KI hat entworfen, programmiert, getestet und nachgebessert.</p>
+      <div class="stats" id="stats">
+        <div><b data-z="prompts">–</b>Prompts des Nutzers</div>
+        <div><b data-z="agenten">11</b>Agenten</div>
+        <div><b data-z="anfragen">–</b>Anfragen an die KI</div>
+        <div><b data-z="werkzeuge">–</b>Werkzeugaufrufe</div>
+        <div><b data-z="ausgabe">–</b>Token geschrieben</div>
+        <div><b data-z="kosten">–</b>nach API-Listenpreis</div>
+      </div>
+      <ol class="steps">
+        <li><b>Ideen statt Code.</b> Ausgangspunkt waren das Aufgabenbild und eigene Fotos von vier Kölner Weihnachtsmärkten. Die KI hat erst vier Spielideen vorgeschlagen; gewählt wurde der Marathon über vier Märkte in einer Nacht.</li>
+        <li><b>Grundgerüst und Handbuch.</b> Die Leitung (Claude Fable 5.2) hat Engine, Kamera, Oberfläche, Rundenablauf und eine Platzhalter-Welt gebaut und ein Handbuch mit allen Schnittstellen geschrieben.</li>
+        <li><b>Vier Agenten gleichzeitig.</b> „Welt“ baut Köln und die Märkte, „Fahrzeug“ den Schlitten samt Figuren und Kran, „Flug“ die Flugrunden, „Netz“ den Mehrspieler und den Ton. Jede Datei gehört genau einer Partei; echte Teile ersetzen die Platzhalter von selbst.</li>
+        <li><b>Probespielen und Wunschliste.</b> Nach der ersten Nacht kam die Liste des Nutzers: Steuerung mit W A S D und Maus, Bestenliste, Sammelraum mit „Bereit“, ein Dom mit Bleiglasfenstern, rundere Figuren, mehr Lichter in der Stadt, ein schönerer Himmel mit Polarlicht, der Sternmarkt am Dom auf der Startseite. Sieben weitere Agenten („Dom“, „Stadt“, „Gespann“, „Flug“, „Netz“, „Bedienung“, „Markt“) haben sie abgearbeitet.</li>
+        <li><b>Testen ohne Hände.</b> Jede Runde hat einen Autopiloten. Ein kopfloser Browser spielt sie im Quer- und im Hochformat durch, meldet Fehler und macht Bildschirmfotos, die die KI selbst begutachtet.</li>
+        <li><b>Alles aus Code.</b> Es gibt keine Bild- und keine Tondateien: Modelle, Lichter, Schnee, Glocken und Rentiergalopp entstehen zur Laufzeit.</li>
+      </ol>
+      <p style="margin-top:1.2rem"><a class="btn" href="nachweis/protokoll.html">KI-Nachweis öffnen</a></p>
+
+      <h3 style="margin-top:2.2rem;font-size:1.35rem">Verbrauch</h3>
+      <p class="muted" style="max-width:46rem">Rechnerische Kosten nach Listenpreis der Anthropic-API für genau diesen Verbrauch. Gearbeitet wurde in Claude Code über ein Abo; die Zahl zeigt, was dieselbe Arbeit über die API gekostet hätte.</p>
+      <div class="tablewrap"><table id="kosten"><thead><tr><th>Wer</th><th>Modell</th><th class="r">Anfragen</th><th class="r">Ausgabe (Token)</th><th class="r">Kosten</th></tr></thead><tbody><tr><td colspan="5" class="muted">Die Zahlen werden geladen …</td></tr></tbody></table></div>
+    </section>
+
+    <section id="prompts">
+      <div class="kicker">Im Wortlaut</div>
+      <h2>Der erste Prompt</h2>
+      <p class="intro">Unverändert, so wie er gesprochen und getippt wurde. Damit hat alles angefangen; dazu kamen die Fotos und später Wünsche und Korrekturen.</p>
+      <div id="promptlist"><p class="muted">Der Prompt steht auch im <a href="nachweis/protokoll.html">KI-Nachweis</a>.</p></div>
+    </section>
+
+    <section id="technik">
+      <div class="kicker">Unter der Haube</div>
+      <h2>Technik und Lizenzen</h2>
+      <div class="grid g2" style="margin-top:1.2rem">
+        <div class="card">
+          <h3>Technik</h3>
+          <ul class="plain">
+            <li>Statische Seite ohne Build-Schritt, reine ES-Module</li>
+            <li>3D-Bild mit three.js r187, Nachbearbeitung mit Lichtschein (Bloom)</li>
+            <li>Stilisierte Low-Poly-Welt, komplett im Code erzeugt</li>
+            <li>Ton vollständig synthetisiert (Web Audio)</li>
+            <li>Finger am Handy, W A S D, Leertaste und Maus am Rechner; das Spiel erkennt das Gerät selbst</li>
+            <li>Mehrspieler und Bestenliste ohne eigenen Server (MQTT über WebSocket)</li>
+            <li>Grafikstufe passt sich dem Gerät an</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Lizenzen und Quellen</h3>
+          <ul class="plain">
+            <li>three.js: MIT-Lizenz (<a href="vendor/THREE-LICENSE.txt">Lizenztext</a>)</li>
+            <li>Schrift Fredoka: SIL Open Font License 1.1 (<a href="fonts/Fredoka-OFL.txt">Lizenztext</a>)</li>
+            <li>Schrift Inter: SIL Open Font License 1.1 (<a href="fonts/Inter-OFL.txt">Lizenztext</a>)</li>
+            <li>Die Fotos vom Weihnachtsmarkt waren nur Inspiration und sind nicht im Spiel</li>
+            <li>Keine Markenlogos, keine echten Personen</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Nikolaus-Marathon · gebaut für den Ship it Club · Advent 2026</p>
+      <p><a href="index.html">Spiel starten</a> · <a href="nachweis/protokoll.html">KI-Nachweis</a> · <a href="https://github.com/zappelmann-sketch/nikolaus-marathon">Quelltext</a></p>
+    </div>
+  </footer>
+
+  <script type="module">
+    // Die Rundenkarten kommen aus denselben Stammdaten wie das Spiel, die Zahlen aus tools/protokoll.mjs.
+    import { META } from './js/game/rounds/meta.js';
+
+    const PLACE = { mediapark: 'MediaPark', dom: 'Dom', altstadt: 'Altstadt', hafen: 'Hafen' };
+    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+    const rounds = document.getElementById('rounds');
+    for (const m of META) {
+      if (!m) continue;
+      const card = el('article', 'card round');
+      const fig = el('figure');
+      const img = new Image();
+      img.alt = `Runde ${m.nr}: ${m.title}`;
+      img.loading = 'lazy';
+      img.onerror = () => fig.remove(); // ohne Bild bleibt die Karte einfach kleiner
+      img.src = `bilder/runde-${String(m.nr).padStart(2, '0')}.jpg`;
+      fig.append(img);
+      const body = el('div', 'body');
+      body.append(el('div', 'nr', `Runde ${m.nr} · ${m.kind === 'flug' ? 'Flug zum ' + PLACE[m.market] : PLACE[m.market]} · ${m.maxTime} s`), el('h3', '', m.title), el('span', 'cmd', m.command), el('p', '', m.story), el('p', 'muted', m.hint));
+      card.append(fig, body);
+      rounds.append(card);
+    }
+    // Das Vorschaubild kann schon gescheitert sein, bevor dieses Skript läuft: beide Fälle abfangen.
+    const hero = document.querySelector('#hero-shot img');
+    const dropHero = () => document.getElementById('hero-shot')?.remove();
+    if (hero.complete && !hero.naturalWidth) dropHero(); else hero.addEventListener('error', dropHero);
+
+    const n = (v) => Math.round(v).toLocaleString('de-DE');
+    try {
+      const z = await (await fetch('nachweis/zahlen.json', { cache: 'no-store' })).json();
+      const set = (key, text) => { const b = document.querySelector(`[data-z="${key}"]`); if (b) b.textContent = text; };
+      set('prompts', n(z.promptAnzahl ?? z.prompts.length)); set('agenten', n(z.agenten.length)); set('anfragen', n(z.anfragen)); set('werkzeuge', n(z.werkzeugaufrufe));
+      set('ausgabe', z.token.ausgabe >= 1e6 ? (z.token.ausgabe / 1e6).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' Mio.' : n(z.token.ausgabe));
+      set('kosten', n(z.kosten.usd) + ' $');
+
+      const body = document.querySelector('#kosten tbody');
+      body.textContent = '';
+      const money = (v) => (v == null ? '–' : v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $');
+      const row = (cells, strong) => { const tr = el('tr'); cells.forEach((c, i) => { const td = el('td', i > 1 ? 'r' : '', c); if (strong) td.style.fontWeight = '700'; tr.append(td); }); body.append(tr); };
+      for (const l of z.kosten.zeilen) row([l.wer, l.modell, n(l.anfragen), n(l.ausgabe), money(l.usd)]);
+      row(['Summe', '', n(z.anfragen), n(z.token.ausgabe), money(z.kosten.usd)], true);
+
+      const list = document.getElementById('promptlist');
+      list.textContent = '';
+      for (const p of z.prompts.slice(0, 1)) { // nur der erste Prompt
+        const d = el('details', 'prompt');
+        const s = el('summary');
+        s.append(el('b', '', 'Der erste Prompt'), el('span', '', `${p.zeit} Uhr${p.nachgereicht ? ' · während der Arbeit nachgereicht' : ''} · ${p.text.length.toLocaleString('de-DE')} Zeichen`));
+        d.append(s, el('blockquote', '', p.text));
+        list.append(d);
+      }
+      if (list.firstElementChild) list.firstElementChild.open = true;
+    } catch { /* ohne die Zahlen bleibt die Seite vollständig lesbar */ }
+  </script>
+</body>
+</html>
