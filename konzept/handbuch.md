@@ -226,8 +226,10 @@ Stammdaten (Titel, Befehlswort, Hinweis, Zeit) stehen in `game/rounds/meta.js`. 
    Fenstern auf. Antippen = Schneeball. Gäste verschonen.
 7. **Rhein-Böe** (14 s, ziehen) – Böen kippen den schwebenden Schlitten. Finger nach links und rechts ist das Gegengewicht. Wer zu lange
    schräg hängt, verliert Fahrgäste (sie baumeln erst, dann segeln sie am Regenschirm davon). Punkte = verbliebene Fahrgäste.
-8. **Bescherung im Vorbeiflug** (24 s, tippen) – Der Schlitten fliegt von selbst über die Dächer. Eine Zielmarke läuft voraus; tippen,
-   wenn sie auf einem Stiefel liegt. Zehn Stiefel, das Finale auf den Kranhäusern.
+8. **Bescherung im Vorbeiflug** (24 s, tippen) – Der Schlitten fliegt von selbst über die Dächer. Eine Zielmarke läuft auf der Spur des
+   nächsten Stiefels voraus; tippen, wenn sie sich mit dem goldenen Ring an seinem Fuß deckt (Mitte der Marke im Ring = Volltreffer 10,
+   bis 5 m = Treffer 6). Marke und Ring liegen in derselben Ebene und werden über alles gezeichnet; der Schlitten weicht zur
+   Gegenseite aus. Zehn Stiefel, das Finale auf den Kranhäusern.
 9. **Rentier-Glockenspiel** (Hafen, 30 s, tippen) – Die vier Rentiere klingeln eine Tonfolge vor (drei, vier, fünf Töne), der Spieler
    klingelt sie nach.
 10. **Zielsprint zum Kran** (24 s, hämmern) – Tippen, tippen, tippen = Galopp. Durchs Hahnentor zurück zum MediaPark, alle restlichen

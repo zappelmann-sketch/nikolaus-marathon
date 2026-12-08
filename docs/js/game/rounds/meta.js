@@ -25,7 +25,7 @@ export const META = [
     hint: 'Finger nach links und rechts = Gegengewicht', hintPc: 'A / D = Gegengewicht',
     story: 'Böe von links! Hier fällt niemand raus. Hoffentlich.', maxTime: 14, gesture: 'drag' },
   { nr: 8, id: 'r08', file: 'r08_bescherung.js', kind: 'flug', market: 'hafen', title: 'Bescherung im Vorbeiflug', command: 'ABWURF!',
-    hint: 'Tippen, wenn die Zielmarke auf dem Stiefel liegt', hintPc: 'Linksklick oder Leertaste = Geschenk abwerfen',
+    hint: 'Tippen, wenn die Zielmarke auf dem goldenen Ring liegt', hintPc: 'Linksklick oder Leertaste = Geschenk abwerfen',
     story: 'Die Stiefel stehen heute auf dem Dach. Zielwasser getrunken?', maxTime: 24, gesture: 'tap' },
   { nr: 9, id: 'r09', file: 'r09_glockenspiel.js', kind: 'markt', market: 'hafen', title: 'Rentier-Glockenspiel', command: 'NACHKLINGELN!',
     hint: 'Glöckchen in derselben Reihenfolge antippen', hintPc: 'Glöckchen anklicken oder Tasten 1 bis 4',

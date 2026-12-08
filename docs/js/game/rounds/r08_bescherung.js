@@ -1,15 +1,18 @@
 // Runde 8 – Bescherung im Vorbeiflug: über die Dächer der Südstadt bis zu den Kranhäusern, dann zum Hafen.
 // Der Schlitten fliegt von selbst (Schienenflug, leichter Slalom zu den Stiefeln). Tippen = Geschenk abwerfen.
-// Die Zielmarke zeigt, wo ein Geschenk landen würde, das man JETZT abwirft (Vorhalt eingerechnet).
+// Die Zielmarke zeigt, wo ein Geschenk landet, das man JETZT abwirft (Vorhalt eingerechnet). Sie läuft auf der Spur des
+// nächsten Stiefels voraus – entlang der Flugbahn, auch durch die Kehre – in der Ebene des goldenen Rings an seinem Fuß und ist
+// so groß wie dieser Ring: Deckt sie sich im Bild mit ihm, sitzt der Wurf. Marke und Ring werden über alles gezeichnet,
+// und der Schlitten weicht zur Gegenseite aus – beides bleibt immer zu sehen.
 // Zehn leuchtende Stiefel auf Schornsteinen, die letzten drei auf den Auslegern der Kranhäuser. 14 Geschenke.
-// Punkte: Summe der Treffer – Volltreffer (bis 2,2 m) 10, Treffer (bis 5 m) 6, daneben 0.
+// Punkte: Summe der Treffer – Volltreffer (Mitte der Marke im Ring, bis 2,2 m) 10, Treffer (bis 5 m) 6, daneben 0.
 import * as THREE from 'three';
 import { Round } from '../round.js';
 import { META } from './meta.js';
 import { MAP, inRhein } from '../../world/map.js';
 import { Flight, Tosser, instanced, propGroup, hintText } from '../flight.js';
 import { Builder, PAL, lightPoints } from '../../core/build.js';
-import { clamp, lerp, smoothstep, RNG } from '../../core/util.js';
+import { clamp, lerp, smoothstep, damp, RNG } from '../../core/util.js';
 
 const V = 32, G = 28, VY0 = -6; // Fluggeschwindigkeit, Schwerkraft der Geschenke, Abwurf nach unten
 const S_START = 520;
@@ -18,8 +21,11 @@ const BOOT_SCALE = 2.4, BOOT_H = 1.95 * BOOT_SCALE;
 
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler();
-const LAND = { x: 0, y: 0, z: 0, t: 0, vl: 0, rx: 0, rz: 0 };
-const AIM = 17; // größte seitliche Wurfweite (m)
+const LAND = { x: 0, y: 0, z: 0, t: 0, fx: 0, fz: 0, rx: 0, rz: 0, fwd: 0, d: 0 };
+const SWAY = 3; // so weit weicht der Schlitten zur Gegenseite des Stiefels aus (m)
+// Vom Auge über Finger oder Taste bis ins Spiel vergeht ein Augenblick; um so viel wird der Abwurf zurückdatiert (s)
+const LAG_TOUCH = 0.06, LAG_PC = 0.04;
+const MARK_ORDER = 60; // Zeichenreihenfolge von Zielring und Zielmarke: nach allem anderen
 
 export default class Bescherung extends Round {
   static meta = META[8];
@@ -35,9 +41,11 @@ export default class Bescherung extends Round {
     const W = ctx.world;
     W.city.focus();
     this.market = this.useMarket('hafen');
+    this._panX = this._panZ = 0;
+    this._mk = { bt: null, k: 1, ox: 0, ox0: 0, y: 0, y0: 0, seen: false };
     const fl = (this.fl = new Flight(this, MAP.routes.r08, {
       mode: 'hold', speed: V, vMin: V, s0: S_START, y0: 60, track: { bankScale: 0.5, maxBank: 0.22 },
-      cam: { back: 20, up: 15, ahead: 30, lookUp: -13, backP: 26, upP: 24, aheadP: 32, lookUpP: -19, followY: 1, level: 1, levelT: 1, lambda: 6 },
+      cam: { back: 20, up: 15, ahead: 30, lookUp: -13, backP: 26, upP: 24, aheadP: 32, lookUpP: -19, followY: 1, level: 1, levelT: 1, lambda: 6, hook: (cp, ct) => this._camHook(cp, ct) },
     }));
     this.city = W.city;
     const tr = fl.track;
@@ -49,7 +57,7 @@ export default class Bescherung extends Round {
     this.boots = [];
     const spots = [];
     for (let k = 0; k < 7; k++) {
-      const s = 600 + k * 62 + rr.range(-6, 6);
+      const s = 596 + k * 53 + rr.range(-5, 5); // der letzte liegt noch vor dem Steigflug und der Kehre zu den Kranhäusern
       const ox = (k % 2 ? 1 : -1) * rr.range(9, 13);
       tr.point(s, ox, 0, _a);
       spots.push({ x: _a.x, z: _a.z, kran: false });
@@ -76,7 +84,7 @@ export default class Bescherung extends Round {
       for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; glow.push({ x: sp.x + Math.cos(a) * 3.2, y: top + 2.5, z: sp.z + Math.sin(a) * 3.2, color: i % 2 ? PAL.warm : PAL.redBright, size: 0.7 }); }
       const base = top + 2.3;
       const c = tr.closest(sp.x, sp.z, 300, tr.length);
-      this.boots.push({ x: sp.x, z: sp.z, base, top: base + BOOT_H * 0.85, s: c.s, ox: c.ox, done: false, k: 0, anim: 0, yaw: rr.range(0, 6.28) });
+      this.boots.push({ x: sp.x, z: sp.z, base, aim: base + 0.1, top: base + BOOT_H * 0.85, s: c.s, ox: c.ox, done: false, k: 0, anim: 0, yaw: rr.range(0, 6.28) });
     }
     this.boots.sort((p, q) => p.s - q.s);
     this.group.add(b.build('r08-dächer'));
@@ -91,19 +99,24 @@ export default class Bescherung extends Round {
     this._planDrops();
 
     // ── Zielmarke, Wurfgeschenke, ein aufgescheuchter Sittich ──
+    // Zielmarke: Ring so groß wie der goldene Ring am Stiefel, Punkt in der Mitte, vier Striche längs und quer zur Flugrichtung
     const mb = new Builder();
-    mb.torus(2.4, 0.22, PAL.white, { glow: 2.0, seg: 20 });
-    mb.torus(0.9, 0.16, PAL.white, { glow: 2.0, seg: 12 });
-    for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + 0.785; mb.box(0.25, 0.12, 1.1, PAL.white, { at: [Math.cos(a) * 3.1, 0, Math.sin(a) * 3.1], rot: [0, -a + Math.PI / 2, 0], glow: 2.0 }); }
+    mb.torus(BULL, 0.2, PAL.white, { glow: 1.35, seg: 24 });
+    mb.cyl(0.42, 0.42, 0.1, 10, PAL.white, { at: [0, -0.05, 0], glow: 1.35 });
+    for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2; mb.box(0.26, 0.12, 1.2, PAL.white, { at: [Math.cos(a) * 3.3, 0, Math.sin(a) * 3.3], rot: [0, -a + Math.PI / 2, 0], glow: 1.35 }); }
     this.marker = mb.build('zielmarke');
-    this.marker.visible = false;
-    this.markerMesh = this.marker.getObjectByName('glow');
-    if (this.markerMesh) { this.markerMesh.material = this.markerMesh.material.clone(); this.markerCol = this.markerMesh.material.color; }
+    this.markerCol = this._onTop(this.marker, MARK_ORDER + 1);
     this.group.add(this.marker);
+    // Zielring: hebt den Ring des nächsten Stiefels hervor – auch dann, wenn ein First oder der Stiefel selbst davorsteht
+    const hb = new Builder();
+    hb.torus(BULL, 0.26, PAL.goldBright, { glow: 1.5, seg: 24 });
+    this.ring = hb.build('zielring');
+    this.ringCol = this._onTop(this.ring, MARK_ORDER);
+    this.group.add(this.ring);
     this.toss = new Tosser(this.group, () => W.props.gift(), 6);
     try { this.bird = W.props.parakeet(); this.birdG = propGroup(this.bird); this.birdG.visible = false; this.birdG.scale.multiplyScalar(1.4); this.group.add(this.birdG); } catch { this.bird = null; }
     this._birdT = 0;
-    this._groundFn = (x, z) => (inRhein(x, z, -4) ? MAP.waterY : this._h(x, z));
+    this._groundFn = (x, z) => { const h = this._h(x, z); return h < 1 && inRhein(x, z, -4) ? MAP.waterY : h; }; // Dächer am Wasser (Kranhäuser) zählen als Dach
 
     // im Bild nur echte Mitspieler (eigene Spur neben dem Helden), die Bots stehen in der Anzeige
     fl.addOthers({ mode: 'escort', bots: false, live: true });
@@ -118,6 +131,23 @@ export default class Bescherung extends Round {
   }
 
   _h(x, z) { try { return this.city.heightAt(x, z) || 0; } catch { return 0; } }
+
+  /** Zielhilfe über alles zeichnen (kein Tiefentest, ganz zum Schluss). Rückgabe: Farbe des eigenen Materials zum Umfärben. */
+  _onTop(group, order) {
+    group.visible = false;
+    const mesh = group.getObjectByName('glow');
+    if (!mesh) return null;
+    const m = (mesh.material = mesh.material.clone());
+    m.depthTest = false; m.depthWrite = false; m.transparent = true; m.fog = false;
+    mesh.renderOrder = order;
+    return m.color;
+  }
+
+  /** Kamera: Blick ein Stück zur Zielmarke schwenken, damit Schlitten und Marke nebeneinander im Bild stehen (hochkant mehr). */
+  _camHook(cp, ct) {
+    const k = this.ctx.engine.size.portrait ? 0.45 : 0.2;
+    ct.x += this._panX * k; ct.z += this._panZ * k;
+  }
 
   /** Eigenes Haus mit Satteldach, wenn an der Stelle keines steht. Rückgabe: Oberkante für den Schornstein. */
   _house(b, x, z, rr) {
@@ -163,24 +193,19 @@ export default class Bescherung extends Round {
     return lerp(this.alt[i], this.alt[i + 1], f - i);
   }
 
-  /** Für jeden Stiefel die Abwurfstelle (s, ox) suchen, an der ein Geschenk genau hineinfällt. */
+  /** Für jeden Stiefel die Abwurfstelle auf der Bahn (dort deckt sich die Zielmarke mit seinem Ring). */
   _planDrops() {
-    const fl = this.fl, tr = fl.track, F = fl._AF;
+    const fl = this.fl;
     for (const bt of this.boots) {
-      let s = bt.s - 30, ox = bt.ox;
-      for (let it = 0; it < 4; it++) {
-        tr.frame(s, F);
-        const y = this._altAt(s) + fl.cy - 1.2;
-        const H = y - bt.top, t = (VY0 + Math.sqrt(VY0 * VY0 + 2 * G * H)) / G;
-        const lx = F.pos.x + F.right.x * ox + F.fwd.x * V * t, lz = F.pos.z + F.right.z * ox + F.fwd.z * V * t;
-        const ex = bt.x - lx, ez = bt.z - lz;
-        s += ex * F.fwd.x + ez * F.fwd.z;
-        ox += ex * F.right.x + ez * F.right.z;
+      let s = bt.s - 32;
+      for (let it = 0; it < 3; it++) {
+        const H = this._altAt(s) + fl.cy - 1.2 - bt.aim;
+        s = bt.s - V * (VY0 + Math.sqrt(VY0 * VY0 + 2 * G * H)) / G;
       }
-      bt.dropS = s; bt.dropOx = clamp(ox, -16, 16);
+      bt.dropS = s; bt.dropOx = clamp(bt.ox, -16, 16);
     }
   }
-  /** Seitlicher Slalom: hält die Linie des nächsten Stiefels rund um dessen Abwurfstelle. */
+  /** Seitenlage des nächsten Stiefels rund um dessen Abwurfstelle, weich von einem zum nächsten (Grundlage fürs Ausweichen). */
   _oxAt(s) {
     const B = this.boots;
     if (!B.length) return 0;
@@ -197,34 +222,30 @@ export default class Bescherung extends Round {
   }
 
   /**
-   * Landepunkt eines jetzt abgeworfenen Geschenks. Schreibt in LAND (x, y, z, t, vl = seitliche Wurfgeschwindigkeit).
-   * Mit Stiefel bt: der Nikolaus wirft seitlich genau auf dessen Linie (höchstens AIM m) – der Spieler wählt nur den Zeitpunkt.
-   * Ohne bt: Landung auf Dach oder Boden (heightAt).
+   * Wurf auf den Stiefel bt: Landestelle eines jetzt abgeworfenen Geschenks. Der Nikolaus wirft auf die Spur des Stiefels –
+   * die Landestelle läuft auf der Bahn voraus (Bahnmaß, weil r08 eine Kehre fliegt), so weit daneben wie der Stiefel (ox) –,
+   * der Spieler wählt nur den Zeitpunkt. Gemessen wird in der Ebene des goldenen Rings (h = bt.aim).
+   * lag datiert den Abwurf um so viele Sekunden zurück. Schreibt in LAND: x, y, z, t (Fallzeit), fx/fz (Bahnrichtung dort),
+   * rx/rz (rechts davon), fwd (Stiefel liegt noch so weit vorn, negativ: vorbei) und d (Abstand zur Ringmitte).
    */
-  _predict(bt) {
-    const fl = this.fl;
-    const p = _c.copy(fl.center).addScaledVector(fl.F.up, -1.2);
-    const vx = fl.dir.x * fl.v, vz = fl.dir.z * fl.v, vy = fl.dir.y * fl.v + VY0;
-    const rl = Math.hypot(fl.dir.x, fl.dir.z) || 1, rx = -fl.dir.z / rl, rz = fl.dir.x / rl; // rechts, waagrecht
-    let h = bt ? bt.top : 0;
-    for (let it = 0; it < 2; it++) {
-      const H = p.y - h;
-      const t = H > 0 ? (vy + Math.sqrt(vy * vy + 2 * G * H)) / G : 0.05;
-      LAND.x = p.x + vx * t; LAND.z = p.z + vz * t; LAND.t = t; LAND.vl = 0;
-      if (bt) {
-        const lat = clamp((bt.x - LAND.x) * rx + (bt.z - LAND.z) * rz, -AIM, AIM);
-        LAND.x += rx * lat; LAND.z += rz * lat; LAND.vl = lat / t;
-        break;
-      }
-      if (it === 0) h = this._h(LAND.x, LAND.z);
-    }
-    LAND.y = h; LAND.rx = rx; LAND.rz = rz;
+  _predict(bt, lag = 0, ox = bt.ox, h = bt.aim) {
+    const fl = this.fl, F = fl._AF;
+    const H = fl.center.y - 1.2 - h, vy = fl.dir.y * fl.v + VY0;
+    const t = H > 0 ? (vy + Math.sqrt(vy * vy + 2 * G * H)) / G : 0.05;
+    const sL = fl.s + fl.v * Math.hypot(fl.dir.x, fl.dir.z) * (t - lag);
+    fl.track.frame(sL, F);
+    const hl = Math.hypot(F.fwd.x, F.fwd.z) || 1;
+    LAND.fx = F.fwd.x / hl; LAND.fz = F.fwd.z / hl; LAND.rx = F.right.x; LAND.rz = F.right.z;
+    LAND.x = F.pos.x + F.right.x * ox; LAND.z = F.pos.z + F.right.z * ox; LAND.y = h; LAND.t = t;
+    LAND.fwd = bt.s - sL;
+    // In Kurven läuft die Marke außen schneller, innen langsamer: Es zählt das günstigere Maß, das Zeitfenster bleibt überall gleich
+    LAND.d = Math.min(Math.abs(LAND.fwd), Math.hypot(LAND.x - bt.x, LAND.z - bt.z));
     return LAND;
   }
 
   /** Bahnabstand Stiefel – Landestelle (positiv: Stiefel liegt noch vorn). Bahnmaß statt Weltrichtung, weil r08 eine Kehre fliegt. */
   _along(bt) {
-    const fl = this.fl, H = fl.center.y - 1.2 - bt.top, vy = fl.dir.y * fl.v + VY0;
+    const fl = this.fl, H = fl.center.y - 1.2 - bt.aim, vy = fl.dir.y * fl.v + VY0;
     const t = H > 0 ? (vy + Math.sqrt(vy * vy + 2 * G * H)) / G : 0;
     return bt.s - (fl.s + fl.v * t * Math.hypot(fl.dir.x, fl.dir.z));
   }
@@ -238,11 +259,10 @@ export default class Bescherung extends Round {
       const b = B[i];
       if (b.done) continue;
       const a = this._along(b);
-      if (a < -(HIT + 3)) { b.done = true; continue; } // vorbei, ohne Geschenk
+      if (a < -(HIT + 1.5)) { b.done = true; continue; } // vorbei, ohne Geschenk
       if (Math.abs(a) < bestA) { bestA = Math.abs(a); best = b; }
       if (a > 80) break;
     }
-    this._tA = bestA;
     return best;
   }
 
@@ -262,9 +282,10 @@ export default class Bescherung extends Round {
     this._hintT = 4.5;
   }
 
-  onDown() { this._drop(); }
+  onDown() { this._drop(this.ctx.input.device === 'touch' ? LAG_TOUCH : LAG_PC); }
 
-  _drop() {
+  /** Geschenk abwerfen. lag: Sekunden, um die der Abwurf für die Wertung zurückdatiert wird (Autopilot: 0). */
+  _drop(lag = 0) {
     const { ctx } = this;
     const fl = this.fl;
     if (this.left <= 0 || this.finished || !fl.running || this._cd > 0) return;
@@ -272,22 +293,30 @@ export default class Bescherung extends Round {
     this.left--;
     ctx.ui.hud.objective(`Geschenke ${this.left}`);
     const bt = this._target();
-    // Wertung sofort aus dem vorhergesagten Landepunkt (die Kugel fliegt danach nur noch hinterher)
-    let grade = 'miss', vl = 0;
-    LAND.rx = LAND.rz = 0;
-    if (bt && this._tA < 30) {
-      const L = this._predict(bt);
-      const d = Math.hypot(L.x - bt.x, L.z - bt.z);
-      vl = L.vl;
-      if (d <= BULL) grade = 'bull'; else if (d <= HIT) grade = 'hit';
-    }
-    if (grade !== 'miss') bt.done = true;
     _a.copy(fl.center).addScaledVector(fl.F.up, -1.2);
-    _b.copy(fl.dir).multiplyScalar(fl.v); _b.y += VY0; _b.x += LAND.rx * vl; _b.z += LAND.rz * vl;
+    _b.copy(fl.dir).multiplyScalar(fl.v); _b.y += VY0;
+    // Wertung sofort aus der vorhergesagten Landestelle in der Ringebene (genau das zeigt die Zielmarke)
+    let grade = 'miss', ground = this._groundFn, tx = 0, tz = 0;
+    if (bt) {
+      const L = this._predict(bt, lag);
+      if (L.d <= BULL) grade = 'bull'; else if (L.d <= HIT) grade = 'hit';
+      if (grade !== 'miss') {
+        // Treffer fallen sichtbar in den Stiefel: Volltreffer mitten hinein, Treffer auf den Pelzrand. Die Öffnung liegt gut
+        // 4 m über dem Ring; die Flugzeit bleibt die vorhergesagte, nur die Wurfrichtung führt dorthin.
+        const e = Math.hypot(L.x - bt.x, L.z - bt.z) || 1, k = grade === 'bull' ? Math.min(0.25, 0.55 / e) : 1.3 / e;
+        tx = bt.x + (L.x - bt.x) * k; tz = bt.z + (L.z - bt.z) * k;
+        ground = grade === 'bull' ? bt.top : bt.top + 0.5;
+        _b.set((tx - _a.x) / L.t, (ground - _a.y + 0.5 * G * L.t * L.t) / L.t, (tz - _a.z) / L.t);
+        bt.done = true;
+      } else {
+        // daneben: Das Geschenk fliegt dorthin, wo die Zielmarke gerade liegt, und fällt von dort weiter aufs Dach oder die Straße
+        const M = this._mk, P = M.bt === bt ? this._predict(bt, 0, M.ox, M.y) : this._predict(bt);
+        _b.x = (P.x - _a.x) / P.t; _b.z = (P.z - _a.z) / P.t;
+      }
+    }
     this.toss.toss(_a, _b, {
-      gravity: -G, drag: 0, spin: 6, life: 3, scale: 1.6,
-      ground: grade !== 'miss' ? bt.top : this._groundFn,
-      data: { grade, bt },
+      gravity: -G, drag: 0, spin: 6, life: 3, scale: 1.6, ground,
+      data: { grade, bt, x: tx, z: tz },
       onLand: (pos, data) => this._land(pos, data),
     });
     ctx.audio.play('drop', { vol: 0.8 });
@@ -298,6 +327,7 @@ export default class Bescherung extends Round {
   _land(pos, data) {
     const { ctx } = this;
     const { grade, bt } = data;
+    if (grade !== 'miss') { pos.x = data.x; pos.z = data.z; } // genau an der geplanten Stelle im Stiefel
     if (grade === 'bull') {
       bt.anim = 1;
       ctx.audio.play('bellBig'); ctx.audio.play('perfect');
@@ -310,7 +340,7 @@ export default class Bescherung extends Round {
       ctx.audio.play('bell'); ctx.audio.play('coin');
       ctx.fx.stars(pos, 12);
       ctx.ui.popup('Treffer! +6', pos, 'good');
-    } else if (inRhein(pos.x, pos.z, -4)) {
+    } else if (pos.y < 1 && inRhein(pos.x, pos.z, -4)) {
       ctx.audio.play('splash');
       ctx.fx.splash(pos, 30);
       ctx.ui.popup('Platsch!', pos, 'bad');
@@ -357,20 +387,11 @@ export default class Bescherung extends Round {
     // Flughöhe und Slalom vorausschauend führen
     const ahead = fl.s + fl.v * 0.3;
     fl.yTarget = this._altAt(ahead);
-    if (this.phase === 'play' || this.phase === 'intro') fl.tx = 0.4 * this._oxAt(ahead); // leichter Schwenk zur Stiefelseite, den Rest wirft der Nikolaus seitlich
+    // Der Schlitten weicht ein Stück zur Gegenseite aus: So liegen Ring und Zielmarke frei neben ihm; zur Seite wirft der Nikolaus
+    if (this.phase === 'play' || this.phase === 'intro') fl.tx = -clamp(0.25 * this._oxAt(ahead), -SWAY, SWAY);
     fl.frame(dt, time);
     this.toss.update(dt);
-    // Zielmarke
-    const bt = this.phase === 'play' && !this.finished && this.left > 0 ? this._target() : null;
-    this.marker.visible = !!bt;
-    if (bt) {
-      const L = this._predict(this._tA < 45 ? bt : null);
-      this.marker.position.set(L.x, L.y + 0.25, L.z);
-      const d = Math.hypot(L.x - bt.x, L.z - bt.z);
-      const k = d <= BULL ? 1 : d <= HIT ? 0.5 : 0;
-      this.marker.scale.setScalar(1 + Math.sin(time * 9) * 0.06 + k * 0.15);
-      if (this.markerCol) this.markerCol.setRGB(1, lerp(1, 0.78, k), lerp(1, 0.25, k));
-    }
+    this._aimFrame(dt, time);
     // Stiefel wippen nach Treffern
     if (this.bootInst) {
       let dirty = false;
@@ -396,9 +417,36 @@ export default class Bescherung extends Round {
     if (this.phase === 'outro') this._outroFrame(dt);
   }
 
+  /** Zielmarke und Zielring führen. Nach einem Zielwechsel gleitet die Marke in knapp einer halben Sekunde auf die neue Spur. */
+  _aimFrame(dt, time) {
+    const fl = this.fl, M = this._mk;
+    const bt = this.phase === 'play' && !this.finished && this.left > 0 ? this._target() : null;
+    this.marker.visible = this.ring.visible = !!bt;
+    let px = 0, pz = 0;
+    if (bt) {
+      if (M.bt !== bt) { M.bt = bt; M.k = M.seen ? 0 : 1; M.ox0 = M.seen ? M.ox : bt.ox; M.y0 = M.seen ? M.y : bt.aim; M.seen = true; }
+      M.k = Math.min(1, M.k + dt / 0.45);
+      const e = M.k * M.k * (3 - 2 * M.k);
+      const d = this._predict(bt).d;
+      // Höhe: die Ringebene des Ziels (im Steigflug zu den Kranhäusern nie über dem Schlitten); Spur: die des Stiefels
+      M.y = Math.min(lerp(M.y0, bt.aim, e), fl.center.y - 9);
+      M.ox = lerp(M.ox0, bt.ox, e);
+      const L = this._predict(bt, 0, M.ox, M.y);
+      px = L.rx * M.ox; pz = L.rz * M.ox;
+      this.marker.position.set(L.x, M.y, L.z);
+      this.marker.rotation.y = Math.atan2(L.fx, L.fz);
+      this.marker.scale.setScalar(1 + Math.sin(time * 9) * 0.03);
+      // weiß: noch nicht · gold: Treffer · grün: Volltreffer
+      if (this.markerCol) { if (d <= BULL) this.markerCol.setRGB(0.4, 1, 0.5); else if (d <= HIT) this.markerCol.setRGB(1, 0.8, 0.3); else this.markerCol.setRGB(1, 1, 1); }
+      this.ring.position.set(bt.x, bt.aim, bt.z);
+      if (this.ringCol) this.ringCol.setScalar(0.85 + 0.25 * Math.sin(time * 7));
+    } else M.bt = null;
+    this._panX = damp(this._panX, px, 2.5, dt); this._panZ = damp(this._panZ, pz, 2.5, dt);
+  }
+
   outro(score) {
     const fl = this.fl;
-    this.marker.visible = false;
+    this.marker.visible = this.ring.visible = false;
     fl.vMin = 0;
     fl.vBase = 58;
     if (!fl.running) fl.go(30);
@@ -435,10 +483,9 @@ export default class Bescherung extends Round {
       const r = A.rng.next();
       A.err = (r < 0.5 ? A.rng.range(-1.6, 1.6) : r < 0.92 ? A.rng.range(2.4, 4.4) : A.rng.range(6, 8)) * (A.rng.chance(0.5) ? 1 : -1);
     }
-    const L = this._predict(bt);
-    const d = this._tA < 30 ? Math.hypot(L.x - bt.x, L.z - bt.z) : 99;
+    const d = this._predict(bt).d;
     const ae = Math.abs(A.err);
-    if (!A.thrown && this._cd <= 0 && (d <= ae || (d > A.prevD && A.prevD < 2.5 && ae < 2.5))) { A.thrown = true; this._drop(); }
+    if (!A.thrown && this._cd <= 0 && (d <= ae || (d > A.prevD && A.prevD < 2.5 && ae < 2.5))) { A.thrown = true; this._drop(0); }
     A.prevD = d;
   }
 

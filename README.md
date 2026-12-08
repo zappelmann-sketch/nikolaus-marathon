@@ -23,7 +23,7 @@ Vor jeder Runde steht ein einziges Befehlswort im Bild. Jede Runde bringt bis zu
 | 5 | Brücken-Hüpfen | DRUNTER! DRÜBER! | Finger hoch- und runterziehen = Höhe | W = steigen, S = sinken |
 | 6 | Schneeballschlacht mit Hans Muff | FEUER FREI! | Hans Muff antippen, Gäste verschonen | Mit der Maus zielen, Linksklick = Schneeball |
 | 7 | Rhein-Böe | BALANCE! | Finger nach links und rechts = Gegengewicht | A / D = Gegengewicht |
-| 8 | Bescherung im Vorbeiflug | ABWURF! | Tippen, wenn die Zielmarke auf dem Stiefel liegt | Linksklick oder Leertaste |
+| 8 | Bescherung im Vorbeiflug | ABWURF! | Tippen, wenn die Zielmarke auf dem goldenen Ring liegt | Linksklick oder Leertaste |
 | 9 | Rentier-Glockenspiel | NACHKLINGELN! | Glöckchen in derselben Reihenfolge antippen | Glöckchen anklicken oder Tasten 1 bis 4 |
 | 10 | Zielsprint zum Kran | GALOPP! | Tippen, tippen, tippen | Abwechselnd A und D oder klicken, Leertaste = Booster |
 
